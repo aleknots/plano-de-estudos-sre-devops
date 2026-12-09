@@ -1075,7 +1075,16 @@ Três peças do Linux que explicam os containers — e quase todo troubleshootin
 
 ## 27. ITIL v4 na prática
 
-O **ITIL v4** é o guia de gestão de serviços de TI mais usado no mundo — e é o que está por trás do ITSM dos clientes. Ele não diz *qual ferramenta* usar; diz *como organizar o trabalho*.
+**ITSM (IT Service Management)**, ou **Gerenciamento de Serviços de TI**, é o conjunto de processos, práticas e ferramentas para planejar, entregar, operar e melhorar os serviços de TI de uma organização — do pedido do usuário ao incidente em produção. O **ITIL v4** é o framework mais usado no mundo para fazer ITSM: ele não diz *qual ferramenta* usar; diz *como organizar o trabalho*.
+
+### Os principais conceitos
+
+| Conceito | O que é | Exemplo | Objetivo |
+| --- | --- | --- | --- |
+| **Incident (Incidente)** | Uma interrupção não planejada ou redução da qualidade de um serviço | Aplicação AWS fora do ar, API retornando HTTP 500 ou cluster Kubernetes indisponível | Restaurar o serviço |
+| **Problem (Problema)** | Causa real ou potencial de um ou mais incidentes | Descobrir por que a aplicação cai repetidamente por falta de memória | Identificar e eliminar a causa |
+| **Change (Mudança)** | Alteração planejada ou controlada em um serviço ou componente de TI | Atualizar a versão do Kubernetes, alterar regras de Security Group ou modificar uma configuração de produção | Controlar riscos da mudança |
+| **Service Request (Solicitação de serviço)** | Pedido padronizado de um usuário ou equipe | Solicitar acesso ao AWS Console, criação de usuário ou provisionamento de uma VM | Atender uma solicitação |
 
 **Sistema de valor do serviço (SVS):** tudo gira em torno de gerar valor. Os componentes: os 7 princípios orientadores, a governança, a cadeia de valor do serviço, as práticas e a melhoria contínua.
 
@@ -1092,6 +1101,14 @@ O **ITIL v4** é o guia de gestão de serviços de TI mais usado no mundo — e 
 | Central de serviços | Um ponto único de contato | O canal onde o incidente chega e é acompanhado |
 | Monitoramento e gestão de eventos | Detectar e tratar eventos antes de virarem incidentes | Alertas por error budget, não por CPU |
 | Gestão de nível de serviço | Acordar e medir o nível esperado | O SLO é o acordo, medido todo dia (seção 12) |
+
+**As 34 práticas do ITIL 4**, em três grupos:
+
+- **Gestão geral (14):** gestão da arquitetura, melhoria contínua, gestão da segurança da informação, gestão do conhecimento, medição e relatórios, gestão de mudança organizacional, gestão de portfólio, gestão de projetos, gestão de relacionamentos, gestão de riscos, gestão financeira de serviços, gestão da estratégia, gestão de fornecedores, gestão de pessoas e talentos.
+- **Gestão de serviços (17):** gestão da disponibilidade, análise de negócio, gestão da capacidade e do desempenho, habilitação de mudança, gestão de incidentes, gestão de ativos de TI, monitoramento e gestão de eventos, gestão de problemas, gestão de releases, gestão do catálogo de serviços, gestão da configuração de serviços, gestão da continuidade de serviços, design de serviços, central de serviços, gestão de nível de serviço, gestão de requisições de serviço, validação e testes de serviços.
+- **Gestão técnica (3):** gestão de implantação, gestão de infraestrutura e plataforma, desenvolvimento e gestão de software.
+
+No dia a dia, as que mais aparecem para o SRE são as da tabela acima — incidente, problema, mudança, requisição, central de serviços, monitoramento e nível de serviço.
 
 Analogia com infra: o ITIL é o "manual de operação" que o runbook executa — o SRE vive dentro dele, com o GitOps como evidência da mudança.
 
