@@ -68,15 +68,7 @@ bash scripts/03-bootstrap-gitops.sh                   # entrega o controle ao Gi
 
 Pré-requisitos: Ubuntu (ou WSL2) com 8 GB de RAM (o lab base usa cerca de 3 GB). O Argo CD fica em http://argocd.localhost:8080. Para parar e voltar depois: `k3d cluster stop gitops-lab` e `k3d cluster start gitops-lab`. O roteiro completo está no [README do gitops-lab](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md).
 
-## Como funciona o progresso
-
-O guia tem **113 itens de checklist** no total, distribuídos no fim de cada fase. Cada fase traz os seus itens e o seu critério de saída. Marque um item só quando conseguir explicar o tema com as próprias palavras para um colega, e faça commit da marcação: o histórico do Git vira o diário de estudo.
-
-O mapa de onde praticar cada tema (teoria e módulo de laboratório) está no apêndice, no fim do guia.
-
-## Laboratórios do curso: detalhes
-
-Os laboratórios são o coração deste guia: a teoria de cada seção tem uma prática num deles. A tabela de [Anotações](#apêndice-mapa-teoria-e-prática) liga cada tema ao seu módulo; esta seção é o mapa geral. Ordem sugerida: **gitops-lab → infra-lab → lab AWS**. O cicd-lab entra junto com a seção 16.
+O [apêndice](#apêndice-mapa-teoria-e-prática) liga cada tema ao seu módulo de laboratório. Abaixo, o que cada laboratório ensina e como começar.
 
 ### gitops-lab: Kubernetes e GitOps no notebook
 
@@ -84,20 +76,8 @@ Repositório [`aleknots/kubernetes`](https://github.com/aleknots/kubernetes), pa
 
 - **O que ensina:** Kubernetes e GitOps na prática: Argo CD, Helm, Kustomize, App of Apps e ApplicationSet, KEDA, códigos HTTP, CORS e CSP; depois bancos de dados no cluster, Secrets e TLS com cert-manager, Keycloak e SSO, a esteira com Nexus e SonarQube, Rancher e KubeSphere, rede e segurança na AWS em Terraform, e uma app de teste que mostra "Parabéns" ou uma tela de erro genérica. O fluxo é sempre o mesmo: você edita um YAML, faz `git push`, e o Argo CD deixa o cluster igual ao Git. Nada de `kubectl apply` nas aplicações.
 - **Pré-requisitos:** Ubuntu (ou WSL2) com 8 GB de RAM, o lab base usa cerca de 3 GB. Docker, kubectl, Helm, k3d, Argo CD e as demais ferramentas são instaladas pelo script 00. Funciona atrás de proxy corporativo com inspeção TLS: os scripts detectam o `HTTPS_PROXY` e a CA da empresa sozinhos.
-- **Como começar:** leia o [README do gitops-lab](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md) e rode:
-
-  ```bash
-  git clone https://github.com/aleknots/kubernetes.git
-  cd kubernetes/gitops-lab
-
-  bash scripts/00-instalar-ferramentas.sh --freelens   # docker, kubectl, helm, k3d, argocd, pwsh, yq, freelens
-  bash scripts/01-criar-cluster.sh                      # ~1 min
-  bash scripts/02-instalar-argocd.sh                    # ~3 min, mostra a senha do admin
-  bash scripts/03-bootstrap-gitops.sh                   # entrega o controle ao Git
-  ```
-
-  Depois, siga o roteiro: fundamentos F1–F9, módulos 1 a 10 (Kubernetes e GitOps) e módulos 11 a 17 (ferramentas do dia a dia). O Argo CD fica em http://argocd.localhost:8080. Para parar e voltar depois: `k3d cluster stop gitops-lab` e `k3d cluster start gitops-lab`.
-- **Cobre principalmente as seções:** 0, 1, 2, 3, 4, 6, 7, 8, 10, 14, 15, 17, 18 e 19.
+- **Como começar:** os quatro scripts de "Para subir o gitops-lab", acima. Depois, siga o roteiro: fundamentos F1 a F9, módulos 1 a 10 (Kubernetes e GitOps) e módulos 11 a 17 (ferramentas do dia a dia).
+- **Cobre principalmente as seções:** 1, 2, 6, 9, 11, 12, 13, 14, 16, 20, 25, 26 e 27.
 - **Validação:** roteiro de ponta a ponta rodado em 01/12/2026 e trilha 2 em 02/12/2026, num WSL2 com 6 GB de RAM atrás de proxy corporativo (detalhes no README do lab).
 
 ### infra-lab: infraestrutura como código do jeito de empresa
@@ -116,7 +96,7 @@ Repositório [`aleknots/infra-lab`](https://github.com/aleknots/infra-lab).
   ```
 
   Daqui em diante, infraestrutura só por PR: siga a [trilha DevOps/SRE](https://github.com/aleknots/infra-lab/blob/main/docs/trilha-devops-sre.md) e os guias 01 a 10.
-- **Cobre principalmente as seções:** 4, 6, 9, 13 e 14.
+- **Cobre principalmente as seções:** 5, 16, 19, 25 e 27.
 
 ### cicd-lab: Jira, Bitbucket e Bamboo locais
 
@@ -131,7 +111,11 @@ Repositório [`aleknots/DevOps-SRE`](https://github.com/aleknots/DevOps-SRE).
 - **Como começar:** leia o [README do lab AWS](https://github.com/aleknots/DevOps-SRE). Para subir: `cd aws-lab/scripts && ./lab.sh deploy dev`; depois `ansible-playbook site.yml` na pasta `ansible`. Para destruir e não gerar custo: `./lab.sh destroy dev`, o guia traz os comandos para confirmar que não sobrou nada.
 - **Custo:** cerca de US$ 60/mês com tudo ligado o mês inteiro; a Lambda scheduler desliga as EC2 fora do horário.
 - **Atenção: lab validado, aguardando primeira execução:** as stacks passam em `terraform validate`, os playbooks em `--syntax-check` e os manifestos Kubernetes em `kubeconform`, mas o `apply` ainda não foi executado. Se você for a primeira pessoa a rodar, registre o resultado e, se algo quebrar, abra uma issue ou um PR (ver Como contribuir, no fechamento).
-- **Cobre principalmente as seções:** 7, 10, 12, 13 e 17.
+- **Cobre principalmente as seções:** 9, 12, 19, 20 e 22.
+
+## Como funciona o progresso
+
+O guia tem **107 itens de checklist**, no fim de cada fase. Em cada checklist, **Conceitos** lista o que você precisa saber explicar e **Prática no laboratório** lista o que precisa ter feito. Marque um item só quando conseguir explicar o tema com as próprias palavras para um colega, e faça commit da marcação: o histórico do Git vira o diário de estudo.
 
 ## Fase 1: Fundamentos (3 semanas, sugestão)
 
@@ -298,20 +282,17 @@ O que aprender, nesta ordem: variáveis, listas e dicionários; `if`, laços e f
 
 **systemd** é o gerenciador de serviços do Linux: ele sobe os serviços na inicialização, reinicia o que morre e guarda os logs. Analogia: o "serviços + agendador de tarefas" do Windows, em texto. Um *unit file* descreve o serviço (o que rodar, como usuário, quando reiniciar); um *timer* substitui o cron com log e dependência. Comandos: `systemctl status`, `systemctl restart`, `journalctl -u <serviço> -f`.
 
-O systemd é a primeira das três peças do Linux que explicam os containers.
+O systemd é a primeira das três peças do Linux que explicam os containers; as outras duas, cgroups e namespaces, estão na seção 10.
 
-| Conceito | O que faz | Para ver na prática |
-| --- | --- | --- |
-| systemd | Sobe, reinicia e registra os serviços | `systemctl status <serviço>` |
-| cgroups | Limita CPU e memória por grupo de processos | `systemd-cgtop` |
-
-**Exercício:** crie um service systemd para um script.
+**Exercício:** transforme o script Python da seção 7 num service systemd com um timer que roda a cada 15 minutos. Confira o agendamento com `systemctl list-timers` e o resultado com `journalctl -u <serviço>`.
 
 ### Checklist da Fase 1
 
+**Conceitos:**
+
 - [ ] Linux e terminal (comandos, permissões, serviços, logs)
-- [ ] Linux para SRE: systemd, cgroups e namespaces (a base dos containers) (systemd na seção 6; cgroups e namespaces na seção 9)
-- [ ] Redes: TCP/IP, subnets/CIDR, roteamento, HTTP/HTTPS (o resto da rede na AWS fica na o mapa do curso)
+- [ ] Linux para SRE: systemd, cgroups e namespaces, a base dos containers (seções 8 e 10)
+- [ ] Redes: TCP/IP, DNS, subnets/CIDR, roteamento e HTTP/HTTPS (a rede na nuvem fica na Fase 4)
 - [ ] YAML
 - [ ] JSON
 - [ ] Script Bash
@@ -324,11 +305,13 @@ O systemd é a primeira das três peças do Linux que explicam os containers.
 - [ ] Endpoint: API, health check, métricas, Service/EndpointSlice e VPC Endpoint
 - [ ] Git: branch, pull request, merge vs rebase, GitFlow vs trunk-based
 - [ ] DevOps, CI/CD, SRE e GitOps
-- [ ] **Linux e terminal:** é onde quase tudo roda (comandos básicos, permissões, serviços, logs). Depois, **Linux para SRE (seções 8 e 10):** systemd, cgroups e namespaces, a base dos containers.
+
+**Prática no laboratório:**
+
 - [ ] **Fundamentos (lab, módulos F1 a F9):** YAML, JSON, script Bash, script PowerShell, variáveis de ambiente, Dockerfile, o que é build, API e endpoint.
-- [ ] **Python para automação (seção 7):** scripts para tarefas repetidas, chamadas de API e tratamento de logs; depois, um script que consulta a API do Prometheus ou do GitHub.
-- [ ] **Redes:** TCP/IP, DNS, subnets/CIDR, roteamento, HTTP/HTTPS, load balancer. É a base que mais destrava o resto.
-- [ ] **Git (seção 5):** commit, branch, pull request, merge vs rebase. Não precisa programar para isso.
+- [ ] **Python (seção 7):** o script que consulta a API do Prometheus ou do GitHub e o que conta os 5xx de um log, guardados no seu repositório.
+- [ ] **systemd (seção 8):** o script Python rodando por um timer do systemd.
+- [ ] **Git (seção 5):** todas as alterações do lab feitas por branch e pull request no seu GitHub.
 
 **Critério de saída:** Avance quando conseguir: criar e versionar arquivos YAML e JSON no Git; escrever um script Bash que resolve um problema real; explicar o que é uma API e ler um código HTTP; escrever um script Python que chama uma API e trata um log; criar um service systemd com timer.
 
@@ -385,6 +368,7 @@ As outras duas peças do Linux que explicam os containers: cgroups e namespaces.
 
 | Conceito | O que faz | Para ver na prática |
 | --- | --- | --- |
+| cgroups | Limita CPU e memória por grupo de processos | `systemd-cgtop` |
 | namespaces | Isola o que o processo enxerga (PID, rede, disco) | `lsns`, `unshare --pid --fork bash` |
 
 **Exercício:** limite a memória de um processo com cgroups e observe o que acontece quando ele estoura; rode `unshare --pid --fork bash` e veja que o processo não enxerga os outros processos do sistema.
@@ -436,7 +420,7 @@ Analogia: o PostgreSQL é o "SQL Server open source"; o MongoDB, uma pasta de do
 
 ### Backup com Velero
 
-backup e restore de objetos e volumes do Kubernetes para S3 ou Azure Blob; é a resposta para "e se apagarem o namespace?". O NKP Pro já traz backup embutido (seção 21).
+Backup e restore de objetos e volumes do Kubernetes para S3 ou Azure Blob; é a resposta para "e se apagarem o namespace?". O NKP Pro já traz backup embutido (seção 11).
 
 ## 13. Plataformas de gestão: Rancher, KubeSphere e OpenShift
 
@@ -457,6 +441,8 @@ Kubernetes corporativo muito usado em bancos e indústria. Diferenças que mais 
 
 ### Checklist da Fase 2
 
+**Conceitos:**
+
 - [ ] Docker na prática (run, logs, exec, volumes, redes, compose)
 - [ ] Dockerfile e multi-stage build
 - [ ] Registries de container: Nexus Docker, Harbor, ECR e ACR (tag vs digest)
@@ -466,7 +452,10 @@ Kubernetes corporativo muito usado em bancos e indústria. Diferenças que mais 
 - [ ] Rancher e KubeSphere (plataformas de gestão de clusters)
 - [ ] Bancos de dados: PostgreSQL, MySQL e MongoDB (StatefulSet, backup, connection string)
 - [ ] Backup de Kubernetes com Velero
-- [ ] **Docker na prática e registries (seção 9)**, depois **Kubernetes**, depois **Helm/Kustomize**, depois **Argo CD** (lab, módulos 1 a 9). (continua na Fase 3)
+
+**Prática no laboratório:**
+
+- [ ] **Docker e Kubernetes (seções 9 e 11):** uma app com Docker Compose; depois o cluster do lab com o Freelens, o KEDA e o troubleshooting de um pod quebrado (módulos 1, 7 e 8).
 - [ ] **Bancos de dados (seção 12):** PostgreSQL, MySQL e MongoDB no cluster, backup e restauração (módulo 11).
 - [ ] **Plataformas Kubernetes corporativas (seção 13):** **Rancher** importando o cluster do lab (módulo 15), Cluster API e **NKP (Nutanix)**; depois **KubeSphere**, **OpenShift** (Developer Sandbox) e Tanzu.
 
@@ -651,6 +640,8 @@ Como praticar: no Ubuntu, `docker run -d --name rundeck -p 4440:4440 -m 1024m ru
 
 ### Checklist da Fase 3
 
+**Conceitos:**
+
 - [ ] Service mesh: Istio e Linkerd (conceito, mTLS, divisão de tráfego)
 - [ ] Helm vs Kustomize
 - [ ] Argo CD (sync, health, self-heal, rollback)
@@ -662,6 +653,10 @@ Como praticar: no Ubuntu, `docker run -d --name rundeck -p 4440:4440 -m 1024m ru
 - [ ] Maven, Node, Nexus e SonarQube
 - [ ] Backstage (portal do desenvolvedor)
 - [ ] Rundeck (runbook automation e self-service para a operação)
+
+**Prática no laboratório:**
+
+- [ ] **GitOps no lab (seção 14):** Argo CD, Helm, Kustomize, App of Apps e ApplicationSet (módulos 2 a 5).
 - [ ] **CI/CD na prática:** Bamboo simulado (módulo 9) e **Azure DevOps** com pipeline YAML e aprovação (módulo 10); depois um workflow de **GitHub Actions** nos seus repositórios.
 - [ ] **GitLab CI (seção 17):** um pipeline com stages, cache e review apps, comparando com o workflow de GitHub Actions.
 - [ ] **A esteira da empresa (seção 16):** Maven e Node publicando no **Nexus** e passando pelo **Quality Gate do SonarQube** (módulo 14); Jira, Bitbucket e Bamboo locais no cicd-lab.
@@ -724,7 +719,7 @@ Problemas típicos: `NO_PROXY` sem a rede interna, CA da inspeção TLS faltando
 
 ### FinOps: custos e eficiência
 
-gestão de custos de nuvem. **Tags** obrigatórias (centro de custo, ambiente, dono), **budgets** com alerta, **rightsizing** (VM maior que o necessário), **reservas / savings plans** para carga fixa e **spot** para carga tolerante a interrupção (o Karpenter usa spot). Em outsourcing, o cliente cobra isso do fornecedor.
+Gestão de custos de nuvem. **Tags** obrigatórias (centro de custo, ambiente, dono), **budgets** com alerta, **rightsizing** (VM maior que o necessário), **reservas / savings plans** para carga fixa e **spot** para carga tolerante a interrupção (o Karpenter usa spot). Em outsourcing, o cliente cobra isso do fornecedor.
 
 ## 20. Redes e AWS
 
@@ -802,6 +797,8 @@ Como praticar: a [conta gratuita do Azure](https://azure.microsoft.com/free/) d�
 
 ### Checklist da Fase 4
 
+**Conceitos:**
+
 - [ ] Terraform (state, plan/apply, módulos) e OpenTofu
 - [ ] Atlantis (plan/apply pelo pull request, locks) e Infracost (custo no PR)
 - [ ] FinOps: rightsizing, Graviton, gp3, NAT, retenção de logs, tags de custo
@@ -820,9 +817,12 @@ Como praticar: a [conta gratuita do Azure](https://azure.microsoft.com/free/) d�
 - [ ] Application Gateway, Front Door e Azure Load Balancer
 - [ ] AKS, ACR e Workload Identity
 - [ ] Azure Monitor, Log Analytics e Application Insights
+
+**Prática no laboratório:**
+
 - [ ] **Terraform e Ansible (seção 19):** o próximo passo natural para quem vem de VMware.
 - [ ] **infra-lab:** Terraform + **Atlantis** (infra por PR) + **Infracost** (custo no PR), **Ansible** nas VMs; stack Nginx/MongoDB/Argo CD e stack Apache/MariaDB/**Jenkins**; proxy de saída (Squid) e proxy reverso (Nginx). Siga a [trilha DevOps/SRE](https://github.com/aleknots/infra-lab/blob/main/docs/trilha-devops-sre.md).
-- [ ] **AWS em código (seções 25, 20):** EC2 criptografada com KMS, CloudFront + WAF, Transit Gateway, Direct Connect/SD-WAN e Bedrock (módulo 16).
+- [ ] **AWS em código (seções 20 e 25):** EC2 criptografada com KMS, CloudFront + WAF, Transit Gateway, Direct Connect/SD-WAN e Bedrock (módulo 16).
 - [ ] **AWS na prática:** DNS e Route 53, ALB/NLB, SQS (com KEDA) e **EKS** (EKS Workshop), ligando com o que o lab já faz no k3d.
 - [ ] **Azure (seção 21):** certificação **AZ-900** e depois **AZ-104**; na prática, VNet + AKS + ACR + Key Vault, repetindo o lab no AKS.
 
@@ -906,14 +906,19 @@ O fluxo completo: o Prometheus detecta → o Alertmanager envia → a ferramenta
 
 ### Checklist da Fase 5
 
+**Conceitos:**
+
 - [ ] Observabilidade: métricas, logs e traces (Prometheus, Grafana, Loki, OpenTelemetry)
 - [ ] SLO na prática: golden signals, alertas por error budget
 - [ ] Incidentes, postmortem e on-call
 - [ ] Ferramentas de on-call: PagerDuty e Opsgenie (escalonamento, plantão)
 - [ ] Chaos engineering (experimentos controlados, game days)
+
+**Prática no laboratório:**
+
 - [ ] **Observabilidade (seção 22):** kube-prometheus-stack no lab, golden signals, um SLO e um alerta por error budget.
 - [ ] **Chaos engineering (seção 23):** um experimento controlado no lab: derrubar um pod ou cortar a rede de um serviço e medir o impacto no SLO.
-- [ ] **Incidentes, on-call e ITIL v4 (seções 22, 24, 28):** escrever um postmortem de um incidente simulado no lab; montar uma escala de plantão com escalonamento; mapear o incidente às práticas do ITIL v4. (a parte de ITIL continua na Fase 7)
+- [ ] **Incidentes, on-call e ITIL v4 (seções 22, 24 e 28):** escrever um postmortem de um incidente simulado no lab; montar uma escala de plantão com escalonamento; mapear o incidente às práticas do ITIL v4. (a parte de ITIL continua na Fase 7)
 
 **Critério de saída:** Avance quando conseguir: montar um painel com os 4 golden signals e um alerta por error budget; escrever um postmortem sem culpados de um incidente simulado; rodar um experimento de chaos com hipótese, raio limitado e medição do SLO; desenhar uma escala de plantão com escalonamento.
 
@@ -1116,6 +1121,8 @@ No Kubernetes, o **cert-manager** emite e renova certificados sozinho (Let's Enc
 
 ### Checklist da Fase 6
 
+**Conceitos:**
+
 - [ ] DevSecOps: SAST, SCA, scan de imagem (Trivy) e policies (Kyverno)
 - [ ] Vulnerabilidades: CVE, CVSS, EPSS, KEV e onde consultar (NVD, GitHub Advisories, avisos da distribuição)
 - [ ] Keycloak e rotação de senhas
@@ -1124,6 +1131,9 @@ No Kubernetes, o **cert-manager** emite e renova certificados sozinho (Let's Enc
 - [ ] Gestão de segredos: Vault, AWS Secrets Manager, Azure Key Vault e Infisical
 - [ ] Identidade e acesso: RBAC, roles, AWS IAM, Entra ID e contas de serviço
 - [ ] EC2 criptografada, WAF, CORS e CSP
+
+**Prática no laboratório:**
+
 - [ ] **Secrets e TLS (seção 26):** Opaque x base64, tipos de Secret e HTTPS com CA interna pelo cert-manager (módulo 12).
 - [ ] **Gestão de segredos:** Vault com CSI Driver (módulo 9), depois **Infisical** (operator no Kubernetes e varredura de segredos no Git).
 - [ ] **DevSecOps (seção 27):** Trivy nas imagens do lab, uma política Kyverno e cert-manager.
@@ -1201,33 +1211,26 @@ O que costuma pesar em cada setor. **É o perfil típico, não a stack confirmad
 
 | Setor (clientes) | O que costuma importar | Onde estudar neste plano |
 | --- | --- | --- |
-| Banco | Regulação do Banco Central: a **Resolução CMN 4.893/2021** exige política de segurança cibernética e regras para contratar processamento e nuvem; **LGPD**; ambientes sem internet; rotação de segredos; trilha de auditoria; gestão de mudanças rígida (CAB, janelas) | Seções 4 (Nexus proxy), 6, 12 (ITIL) e 14 |
-| Montadora | Ambiente híbrido fábrica + nuvem, links dedicados, Kubernetes corporativo (OpenShift, AKS ou EKS), integração com SAP, padrões globais definidos pela matriz | Seções 3, 7, 11 e 15 |
-| Indústria, mineração e distribuição | Muitas unidades (mina, fábrica, filiais) ligadas por SD-WAN, forte presença Microsoft e SAP, sistemas de automação industrial (OT) separados da rede corporativa, foco em custo | Seções 7, 11, 13 e 15 (FinOps) |
+| Banco | Regulação do Banco Central: a **Resolução CMN 4.893/2021** exige política de segurança cibernética e regras para contratar processamento e nuvem; **LGPD**; ambientes sem internet; rotação de segredos; trilha de auditoria; gestão de mudanças rígida (CAB, janelas) | Seções 16 (Nexus proxy), 25, 27 e 28 (ITIL) |
+| Montadora | Ambiente híbrido fábrica + nuvem, links dedicados, Kubernetes corporativo (OpenShift, AKS ou EKS), integração com SAP, padrões globais definidos pela matriz | Seções 11, 13 (OpenShift), 20 e 21 |
+| Indústria, mineração e distribuição | Muitas unidades (mina, fábrica, filiais) ligadas por SD-WAN, forte presença Microsoft e SAP, sistemas de automação industrial (OT) separados da rede corporativa, foco em custo | Seções 19 (Terraform e FinOps), 20 e 21 |
 
 **SAP do ponto de vista de infra:** você não precisa ser consultor SAP, mas vai encontrar SAP em quase todos esses clientes. Saiba o básico: o banco **SAP HANA** roda em memória e exige VMs certificadas (grandes); os ambientes seguem a paisagem **DEV → QAS → PRD**; quem administra o SAP é o time **Basis**, e a infra cuida de VM, storage, rede, backup e DR; e a migração para nuvem costuma vir no pacote **RISE with SAP**, em Azure, AWS ou GCP.
 
-- Montar com o time uma tabela "cliente × ferramentas" (repositório, CI/CD, registry, Kubernetes, nuvem, monitoramento, ITSM)
+**Exercício:** monte com o time uma tabela "cliente × ferramentas" (repositório, CI/CD, registry, Kubernetes, nuvem, monitoramento, ITSM).
 
 ### Checklist da Fase 7
+
+**Conceitos:**
 
 - [ ] ITIL v4: sistema de valor do serviço, 4 dimensões, práticas de incidente, problema, mudança e requisição
 - [ ] Compliance bancário: Resolução CMN 4.893, LGPD, trilha de auditoria
 - [ ] SAP do ponto de vista de infra (SAP em Azure/AWS, janelas, backup)
-- [ ] FinOps: ver o item em "Infraestrutura como código e operação"
+
+**Prática no laboratório:**
+
 - [ ] **O dia a dia do SRE/DevOps (seção 29):** seguir o checklist da rotina por uma semana: dashboards, alertas, error budget e postmortem.
 - [ ] **Contexto dos clientes (seção 30):** tabela cliente × ferramentas preenchida com o time.
-- [ ] **Checar os dashboards:** golden signals (latência, tráfego, erros, saturação) e o error budget, o dia começa pelos números, não pelos e-mails.
-- [ ] **Revisar os alertas da noite:** o que disparou, o que foi ruído, o que vira ação (seção 22).
-- [ ] **Passagem de plantão:** o que aconteceu, o que ficou pendente, quem está de plantão (seção 24).
-- [ ] **Triar alertas:** todo alerta precisa de uma ação; alerta sem ação é ajustado ou removido.
-- [ ] **Trabalho planejado:** deploys e mudanças por PR, com rollback pensado antes de começar.
-- [ ] **Automatizar um toil:** o trabalho manual e repetitivo da semana vira script, job ou runbook (seções 18, 7).
-- [ ] **Revisar o error budget da semana:** se está acabando, frear lançamentos e focar em estabilidade (seção 22).
-- [ ] **Postmortem:** após cada incidente, sem culpados, com linha do tempo, causa raiz e ações com dono e prazo.
-- [ ] **Revisar acessos e certificados:** certificado perto de expirar, acesso que não faz mais sentido (seções 25, 27).
-- [ ] **Registrar o dia:** pendências, decisões e o que aprendeu, o registro vira o próximo postmortem e a próxima automação.
-- [ ] Montar com o time uma tabela "cliente × ferramentas" (repositório, CI/CD, registry, Kubernetes, nuvem, monitoramento, ITSM)
 
 **Critério de saída:** Avance quando conseguir: mapear um incidente às práticas do ITIL 4 (incidente, problema, mudança e requisição); seguir o checklist da rotina por uma semana; montar a tabela cliente por ferramentas com o time.
 
@@ -1249,7 +1252,14 @@ O curso termina com o mesmo fluxo do gitops-lab, agora na nuvem de verdade. Sem 
 
 ### Checklist da Fase 8
 
+**Prática no laboratório:**
 
+- [ ] **Terraform:** as 3 stacks no ar (backend S3, rede e VPC, EC2 com ALB, CloudWatch e Lambda scheduler) com `./lab.sh deploy dev`.
+- [ ] **Ansible:** Docker e o cluster K3s configurados com `ansible-playbook site.yml`.
+- [ ] **Aplicações:** o formulário (Nginx, FastAPI e PostgreSQL) e o Graylog (MongoDB e OpenSearch) publicados no cluster.
+- [ ] **Observabilidade:** dashboards no Grafana e um alerta funcionando.
+- [ ] **Custo:** `./lab.sh destroy dev` executado e nenhum recurso sobrando na conta.
+- [ ] **Explicação:** a arquitetura inteira (rede, IAM, Kubernetes, GitOps e observabilidade) explicada com as próprias palavras, num desenho ou num README.
 
 **Critério de saída:** O curso termina quando o lab estiver no ar com as duas aplicações publicadas e os dashboards no Grafana, o destroy executado sem sobrar recurso, e você conseguir explicar a arquitetura inteira com as próprias palavras.
 
@@ -1262,7 +1272,7 @@ Não é uma fase, e sim o próximo passo, no ritmo de cada pessoa. AWS Cloud Pra
 
 ## Apêndice: Mapa teoria e prática
 
-Cada tema anotado tem a teoria neste plano e a prática num módulo do [laboratório](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md#roteiro-de-estudo). Os módulos estão em `kubernetes/gitops-lab/modulos/`. A tabela segue a ordem de estudo: fundamentos (F1 a F9), módulos 1 a 17, depois o Backstage e o infra-lab (guias 01 a 07). Os temas das seções 21 a 27 trazem exercícios próprios, sem módulo de laboratório dedicado, a prática está descrita na própria seção.
+Cada tema anotado tem a teoria neste plano e a prática num módulo do [laboratório](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md#roteiro-de-estudo). Os módulos estão em `kubernetes/gitops-lab/modulos/`. A tabela segue a ordem de estudo: fundamentos (F1 a F9), módulos 1 a 17, depois o Backstage e o infra-lab (guias 01 a 07). Os temas das últimas linhas da tabela (Python, GitLab CI, service mesh, chaos, on-call, systemd e ITIL) não têm módulo dedicado: a prática está descrita na própria seção.
 
 | Anotação | Teoria (seção) | Prática no lab |
 | --- | --- | --- |
@@ -1280,7 +1290,7 @@ Cada tema anotado tem a teoria neste plano e a prática num módulo do [laborat�
 | DevOps, GitOps | 2 | [Módulo 2](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/02-gitops-argocd.md) |
 | Helm charts vs Kustomize | 14 | [Módulos 3](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/03-helm.md) e [4](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/04-kustomize.md) |
 | App of Apps vs ApplicationSet | 14 | [Módulo 5](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/05-app-of-apps-vs-applicationset.md) |
-| CORS, CSP, erros HTTP | 25 e 25 | [Módulo 6](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/06-http-cors-csp.md) |
+| CORS, CSP, erros HTTP | 6 e 25 | [Módulo 6](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/06-http-cors-csp.md) |
 | Karpenter, KEDA | 11 | [Módulo 7](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/07-keda-e-karpenter.md) |
 | Troubleshooting no Kubernetes | 11 e 22 | [Módulo 8](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/08-troubleshooting.md) |
 | Rotação de senhas | 25 | [Módulo 9](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/modulos/09-ambiente-corporativo.md) (Vault) |
