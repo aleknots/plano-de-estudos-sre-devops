@@ -1,21 +1,94 @@
 # Plano de Estudos e Guia SRE/DevOps
 
-Atualizado em 02/12/2026 · Laboratórios práticos: [gitops-lab/](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md) e [infra-lab](https://github.com/aleknots/infra-lab) ([trilha DevOps/SRE](https://github.com/aleknots/infra-lab/blob/main/docs/trilha-devops-sre.md))
+Versão 2 (rascunho para revisão) · dezembro de 2026 · Laboratórios práticos: [gitops-lab/](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md) e [infra-lab](https://github.com/aleknots/infra-lab) ([trilha DevOps/SRE](https://github.com/aleknots/infra-lab/blob/main/docs/trilha-devops-sre.md))
 
-Quase tudo nesta lista é uma versão "em código" ou "em nuvem" de algo que você já conhece de infra (VMware, AD, datacenter). Cada termo traz uma comparação com esse mundo.
+## Para quem é este guia
 
-## Meu progresso
+Para quem vem de infraestrutura — VMware, Active Directory, datacenter, suporte ou NOC — e quer entrar ou se aprofundar em DevOps e SRE, e para quem já trabalha com nuvem e quer organizar a base. Não é preciso programar para começar: quase tudo nesta lista é uma versão "em código" ou "em nuvem" de algo que você já conhece de infra, e cada termo traz uma comparação com esse mundo.
+
+**Pré-requisitos:** base de TI — saber o que é um servidor, uma rede e uma linha de comando. O resto o guia ensina, na ordem.
+
+**Como usar:**
+
+1. Siga a ordem da [trilha de estudo (seção 20)](#20-trilha-de-estudo-recomendada): cada etapa destrava a seguinte.
+2. Para cada tema, leia a teoria na seção indicada e faça a prática no laboratório ([gitops-lab](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md) ou [infra-lab](https://github.com/aleknots/infra-lab/blob/main/docs/trilha-devops-sre.md)).
+3. Marque o tema como feito só quando conseguir **explicar com as próprias palavras para um colega**. No GitHub ou no VS Code, troque `[ ]` por `[x]` e faça commit: o histórico do Git vira o diário de estudo.
+4. Não tente cobrir tudo de uma vez: o plano é grande de propósito, para durar meses. Priorize o que o seu trabalho ou a vaga que você busca pede primeiro — a seção 20 indica certificações no caminho (AWS, Azure e CKA).
+5. O guia é público e aberto: veja como sugerir temas e correções na [seção 29](#29-como-contribuir).
+
+## Laboratórios práticos
+
+Os laboratórios são o coração deste guia: a teoria de cada seção tem uma prática num deles. A tabela de [Anotações](#anotações-onde-estudar-cada-uma) liga cada tema ao seu módulo; esta seção é o mapa geral. Ordem sugerida: **gitops-lab → infra-lab → lab AWS**. O cicd-lab entra junto com a seção 4.
+
+### gitops-lab — Kubernetes e GitOps no notebook
+
+Repositório [`aleknots/kubernetes`](https://github.com/aleknots/kubernetes), pasta [`gitops-lab/`](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md).
+
+- **O que ensina:** Kubernetes e GitOps na prática — Argo CD, Helm, Kustomize, App of Apps e ApplicationSet, KEDA, códigos HTTP, CORS e CSP; depois bancos de dados no cluster, Secrets e TLS com cert-manager, Keycloak e SSO, a esteira com Nexus e SonarQube, Rancher e KubeSphere, rede e segurança na AWS em Terraform, e uma app de teste que mostra "Parabéns" ou uma tela de erro genérica. O fluxo é sempre o mesmo: você edita um YAML, faz `git push`, e o Argo CD deixa o cluster igual ao Git. Nada de `kubectl apply` nas aplicações.
+- **Pré-requisitos:** Ubuntu (ou WSL2) com 8 GB de RAM — o lab base usa cerca de 3 GB. Docker, kubectl, Helm, k3d, Argo CD e as demais ferramentas são instaladas pelo script 00. Funciona atrás de proxy corporativo com inspeção TLS: os scripts detectam o `HTTPS_PROXY` e a CA da empresa sozinhos.
+- **Como começar:** leia o [README do gitops-lab](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md) e rode:
+
+  ```bash
+  git clone https://github.com/aleknots/kubernetes.git
+  cd kubernetes/gitops-lab
+
+  bash scripts/00-instalar-ferramentas.sh --freelens   # docker, kubectl, helm, k3d, argocd, pwsh, yq, freelens
+  bash scripts/01-criar-cluster.sh                      # ~1 min
+  bash scripts/02-instalar-argocd.sh                    # ~3 min, mostra a senha do admin
+  bash scripts/03-bootstrap-gitops.sh                   # entrega o controle ao Git
+  ```
+
+  Depois, siga o roteiro: fundamentos F1–F9, módulos 1 a 10 (Kubernetes e GitOps) e módulos 11 a 17 (ferramentas do dia a dia). O Argo CD fica em http://argocd.localhost:8080. Para parar e voltar depois: `k3d cluster stop gitops-lab` e `k3d cluster start gitops-lab`.
+- **Cobre principalmente as seções:** 0, 1, 2, 3, 4, 6, 7, 8, 10, 14, 15, 17, 18 e 19.
+- **Validação:** roteiro de ponta a ponta rodado em 01/12/2026 e trilha 2 em 02/12/2026, num WSL2 com 6 GB de RAM atrás de proxy corporativo (detalhes no README do lab).
+
+### infra-lab — infraestrutura como código do jeito de empresa
+
+Repositório [`aleknots/infra-lab`](https://github.com/aleknots/infra-lab).
+
+- **O que ensina:** Terraform com state remoto em PostgreSQL, **Atlantis** (o `plan` e o `apply` acontecem pelo pull request — ninguém aplica da própria máquina), **Infracost** (o custo na AWS comentado no PR), Ansible instalando tudo dentro das VMs, **OpenBao** como cofre (nenhuma senha no Git), `main` protegida, políticas OPA/Rego conferidas em todo plan e verificação de **drift** agendada. Duas stacks: Nginx + Squid → k3s + Argo CD → MongoDB; e Apache + PHP → MariaDB, com deploy pelo Jenkins. As "VMs" são containers com systemd e SSH (Ubuntu 24.04): para o Ansible e para você, comportam-se como servidores de verdade.
+- **Pré-requisitos:** notebook com 8 GB de RAM e ~15 GB de disco; Linux, WSL2 ou macOS (OrbStack); Terraform ≥ 1.10, Git e Python 3. Chave gratuita do Infracost é opcional. Num notebook de 8 GB, suba uma stack por vez.
+- **Como começar:** comece pelo [guia 00, ferramentas do zero](https://github.com/aleknots/infra-lab/blob/main/docs/00-ferramentas-do-zero.md), depois o [guia 01](https://github.com/aleknots/infra-lab/blob/main/docs/01-subir-o-laboratorio.md). Resumo dos primeiros passos:
+
+  ```bash
+  cp scripts/lab.env.example scripts/lab.env      # proxy/CA da empresa e chave do Infracost
+  bash scripts/00-pre-requisitos.sh               # venv do Ansible, Infracost, chave SSH
+  source scripts/ambiente.sh
+  terraform -chdir=terraform/00-base init && terraform -chdir=terraform/00-base apply   # cria e abre o cofre
+  ```
+
+  Daqui em diante, infraestrutura só por PR — siga a [trilha DevOps/SRE](https://github.com/aleknots/infra-lab/blob/main/docs/trilha-devops-sre.md) e os guias 01 a 10.
+- **Cobre principalmente as seções:** 4, 6, 9, 13 e 14.
+
+### cicd-lab — Jira, Bitbucket e Bamboo locais
+
+Dentro do repositório [`aleknots/kubernetes`](https://github.com/aleknots/kubernetes), pasta [`cicd-lab/`](https://github.com/aleknots/kubernetes/blob/main/cicd-lab/README.md). Sobe Jira, Bitbucket e Bamboo locais para praticar a esteira da seção 4 sem depender da nuvem — o complemento do módulo 14 do gitops-lab.
+
+### Lab AWS (DevOps-SRE) — o mesmo lab, na nuvem de verdade
+
+Repositório [`aleknots/DevOps-SRE`](https://github.com/aleknots/DevOps-SRE).
+
+- **O que ensina:** o mesmo fluxo do gitops-lab, mas na AWS — Terraform em 3 stacks (backend S3 do state, rede/VPC, EC2 + ALB + CloudWatch + Lambda scheduler), Ansible instalando Docker e um cluster K3s com Prometheus + Grafana, e duas aplicações publicadas no cluster: um formulário (Nginx + FastAPI + PostgreSQL) e o Graylog (MongoDB + OpenSearch).
+- **Pré-requisitos:** conta AWS (gera custo), Terraform ≥ 1.0, Ansible ≥ 2.15, AWS CLI v2, kubectl e uma chave SSH `.pem` da EC2.
+- **Como começar:** leia o [README do lab AWS](https://github.com/aleknots/DevOps-SRE). Para subir: `cd aws-lab/scripts && ./lab.sh deploy dev`; depois `ansible-playbook site.yml` na pasta `ansible`. Para destruir e não gerar custo: `./lab.sh destroy dev` — o guia traz os comandos para confirmar que não sobrou nada.
+- **Custo:** cerca de US$ 60/mês com tudo ligado o mês inteiro; a Lambda scheduler desliga as EC2 fora do horário.
+- **Atenção — lab validado, aguardando primeira execução:** as stacks passam em `terraform validate`, os playbooks em `--syntax-check` e os manifestos Kubernetes em `kubeconform`, mas o `apply` ainda não foi executado. Se você for a primeira pessoa a rodar, registre o resultado e, se algo quebrar, abra uma issue ou um PR (ver seção 29).
+- **Cobre principalmente as seções:** 7, 10, 12, 13 e 17.
+
+## Seu progresso
 
 Marque cada tema quando conseguir explicar com suas próprias palavras para um colega. No GitHub ou no VS Code, troque `[ ]` por `[x]` e faça commit: o histórico do Git vira o seu diário de estudo.
 
 **Base**
 
 - [ ] Linux e terminal (comandos, permissões, serviços, logs)
+- [ ] Linux para SRE: systemd, cgroups e namespaces (a base dos containers)
 - [ ] Redes: TCP/IP, subnets/CIDR, roteamento, HTTP/HTTPS
 - [ ] YAML
 - [ ] JSON
 - [ ] Script Bash
 - [ ] Script PowerShell
+- [ ] Python para automação de SRE (scripts, APIs, tratamento de logs)
 - [ ] Variáveis de ambiente
 - [ ] O que é build (em todos os sentidos)
 - [ ] API (REST, métodos, tokens, OpenAPI)
@@ -29,6 +102,7 @@ Marque cada tema quando conseguir explicar com suas próprias palavras para um c
 - [ ] Dockerfile e multi-stage build
 - [ ] Registries de container: Nexus Docker, Harbor, ECR e ACR (tag vs digest)
 - [ ] Kubernetes, Freelens, Karpenter e KEDA
+- [ ] Service mesh: Istio e Linkerd (conceito, mTLS, divisão de tráfego)
 - [ ] Helm vs Kustomize
 - [ ] NKP (Nutanix Kubernetes Platform) e Cluster API
 - [ ] OpenShift (Routes, Projects, SCC, `oc`)
@@ -44,11 +118,10 @@ Marque cada tema quando conseguir explicar com suas próprias palavras para um c
 - [ ] Estratégias de deploy: rolling update, blue/green e canary
 - [ ] Bitbucket, Bamboo e Jira (e o fim do Data Center)
 - [ ] Azure DevOps (Boards, Repos, Pipelines, Artifacts)
-- [ ] Jenkins e GitHub Actions
+- [ ] Jenkins, GitHub Actions e GitLab CI
 - [ ] Maven, Node, Nexus e SonarQube
 - [ ] DevSecOps: SAST, SCA, scan de imagem (Trivy) e policies (Kyverno)
 - [ ] Vulnerabilidades: CVE, CVSS, EPSS, KEV e onde consultar (NVD, GitHub Advisories, avisos da distribuição)
-- [ ] Certificados e TLS (cadeia, expiração, cert-manager)
 
 **Infraestrutura como código e operação**
 
@@ -61,7 +134,9 @@ Marque cada tema quando conseguir explicar com suas próprias palavras para um c
 - [ ] Observabilidade: métricas, logs e traces (Prometheus, Grafana, Loki, OpenTelemetry)
 - [ ] SLO na prática: golden signals, alertas por error budget
 - [ ] Incidentes, postmortem e on-call
-- [ ] ITIL: incidente, problema e mudança
+- [ ] Ferramentas de on-call: PagerDuty e Opsgenie (escalonamento, plantão)
+- [ ] Chaos engineering (experimentos controlados, game days)
+- [ ] ITIL v4: sistema de valor do serviço, 4 dimensões, práticas de incidente, problema, mudança e requisição
 - [ ] Backstage (portal do desenvolvedor)
 - [ ] Rundeck (runbook automation e self-service para a operação)
 
@@ -96,11 +171,11 @@ Marque cada tema quando conseguir explicar com suas próprias palavras para um c
 
 - [ ] Compliance bancário: Resolução CMN 4.893, LGPD, trilha de auditoria
 - [ ] SAP do ponto de vista de infra (SAP em Azure/AWS, janelas, backup)
-- [ ] FinOps: tags, orçamentos, rightsizing, reservas
+- [ ] FinOps: ver o item em "Infraestrutura como código e operação"
 
-## Minhas anotações: onde estudar cada uma
+## Anotações: onde estudar cada uma
 
-Cada tema anotado tem a teoria neste plano e a prática num módulo do [laboratório](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md#roteiro-de-estudo). Os módulos estão em `kubernetes/gitops-lab/modulos/`. A tabela segue a ordem de estudo: fundamentos (F1 a F9), módulos 1 a 17, depois o Backstage e o infra-lab (guias 01 a 07).
+Cada tema anotado tem a teoria neste plano e a prática num módulo do [laboratório](https://github.com/aleknots/kubernetes/blob/main/gitops-lab/README.md#roteiro-de-estudo). Os módulos estão em `kubernetes/gitops-lab/modulos/`. A tabela segue a ordem de estudo: fundamentos (F1 a F9), módulos 1 a 17, depois o Backstage e o infra-lab (guias 01 a 07). Os temas das seções 21 a 27 trazem exercícios próprios, sem módulo de laboratório dedicado — a prática está descrita na própria seção.
 
 | Anotação | Teoria (seção) | Prática no lab |
 | --- | --- | --- |
@@ -143,6 +218,13 @@ Cada tema anotado tem a teoria neste plano e a prática num módulo do [laborat�
 | Proxy e proxy reverso | 13 | [infra-lab, guia 07](https://github.com/aleknots/infra-lab/blob/main/docs/07-proxy-e-proxy-reverso.md) (Squid e Nginx) |
 | Segredos fora do Git: cofre (OpenBao/Vault) | 6 | [infra-lab, guia 08](https://github.com/aleknots/infra-lab/blob/main/docs/08-segredos-e-cofre.md) |
 | Trilha completa, do terminal à infraestrutura por pull request | — | [Trilha DevOps/SRE](https://github.com/aleknots/infra-lab/blob/main/docs/trilha-devops-sre.md) |
+| Python para automação | 21 | Exercício na seção 21 (sem módulo no lab) |
+| GitLab CI | 22 | Exercício na seção 22 (compare com um workflow de GitHub Actions) |
+| Service mesh: Istio e Linkerd | 23 | Exercício na seção 23 (no cluster do lab) |
+| Chaos engineering | 24 | Exercício na seção 24 (no cluster do lab) |
+| PagerDuty e Opsgenie | 25 | Exercício na seção 25 (com alertas do lab) |
+| systemd, cgroups e namespaces | 26 | Exercício na seção 26 (no lab, com `systemctl`, `systemd-cgtop` e `unshare`) |
+| ITIL v4 | 27 | Exercício na seção 27 (com um incidente simulado no lab) |
 
 ## 0. Fundamentos
 
@@ -848,17 +930,21 @@ Pergunta que decide: o cliente precisa **gerenciar muitos clusters** (Rancher, N
 
 Ordem pensada para quem vem de infra e ainda não programa. Cada etapa destrava a seguinte.
 
-- [ ] **Linux e terminal:** é onde quase tudo roda (comandos básicos, permissões, serviços, logs).
+- [ ] **Linux e terminal:** é onde quase tudo roda (comandos básicos, permissões, serviços, logs). Depois, **Linux para SRE (seção 26):** systemd, cgroups e namespaces — a base dos containers.
 - [ ] **Fundamentos (lab, módulos F1 a F9):** YAML, JSON, script Bash, script PowerShell, variáveis de ambiente, Dockerfile, o que é build, API e endpoint.
+- [ ] **Python para automação (seção 21):** scripts para tarefas repetidas, chamadas de API e tratamento de logs; depois, um script que consulta a API do Prometheus ou do GitHub.
 - [ ] **Redes:** TCP/IP, DNS, subnets/CIDR, roteamento, HTTP/HTTPS, load balancer. É a base que mais destrava o resto.
 - [ ] **Git (seção 9):** commit, branch, pull request, merge vs rebase. Não precisa programar para isso.
 - [ ] **Docker na prática e registries (seção 10)**, depois **Kubernetes**, depois **Helm/Kustomize**, depois **Argo CD** (lab, módulos 1 a 9).
 - [ ] **Bancos de dados (seção 17):** PostgreSQL, MySQL e MongoDB no cluster, backup e restauração (módulo 11).
 - [ ] **Secrets e TLS (seção 18):** Opaque x base64, tipos de Secret e HTTPS com CA interna pelo cert-manager (módulo 12).
 - [ ] **CI/CD na prática:** Bamboo simulado (módulo 9) e **Azure DevOps** com pipeline YAML e aprovação (módulo 10); depois um workflow de **GitHub Actions** nos seus repositórios.
+- [ ] **GitLab CI (seção 22):** um pipeline com stages, cache e review apps, comparando com o workflow de GitHub Actions.
 - [ ] **A esteira da empresa (seção 4):** Maven e Node publicando no **Nexus** e passando pelo **Quality Gate do SonarQube** (módulo 14); Jira, Bitbucket e Bamboo locais no cicd-lab.
 - [ ] **Observabilidade (seção 12):** kube-prometheus-stack no lab, golden signals, um SLO e um alerta por error budget.
 - [ ] **Estratégias de deploy:** rolling update (o lab já usa), depois **blue/green** e **canary** com Argo Rollouts e métricas do Prometheus.
+- [ ] **Service mesh (seção 23):** Istio ou Linkerd no cluster do lab, com mTLS entre serviços e divisão de tráfego para canary.
+- [ ] **Chaos engineering (seção 24):** um experimento controlado no lab — derrubar um pod ou cortar a rede de um serviço e medir o impacto no SLO.
 - [ ] **Gestão de segredos:** Vault com CSI Driver (módulo 9), depois **Infisical** (operator no Kubernetes e varredura de segredos no Git).
 - [ ] **DevSecOps (seção 14):** Trivy nas imagens do lab, uma política Kyverno e cert-manager.
 - [ ] **Vulnerabilidades (seção 14):** varra as imagens do infra-lab (guia 10), escolha um CVE e ache no NVD a nota, no FIRST o EPSS e no KEV se já é explorado; corrija a app-status por PR.
@@ -872,9 +958,170 @@ Ordem pensada para quem vem de infra e ainda não programa. Cada etapa destrava 
 - [ ] **Azure (seção 11):** certificação **AZ-900** e depois **AZ-104**; na prática, VNet + AKS + ACR + Key Vault, repetindo o lab no AKS.
 - [ ] **Identidade e acesso:** RBAC no Kubernetes (exercício com `kubectl auth can-i` no lab), RBAC do Argo CD, AWS IAM (policies, roles, AssumeRole, access entries e Pod Identity no EKS) e Azure RBAC com managed identities.
 - [ ] **Plataformas Kubernetes corporativas (seção 19):** **Rancher** importando o cluster do lab (módulo 15), Cluster API e **NKP (Nutanix)**; depois **KubeSphere**, **OpenShift** (Developer Sandbox) e Tanzu.
-- [ ] **Incidentes e ITIL (seção 12):** escrever um postmortem de um incidente simulado no lab.
+- [ ] **Incidentes, on-call e ITIL v4 (seções 12, 25 e 27):** escrever um postmortem de um incidente simulado no lab; montar uma escala de plantão com escalonamento; mapear o incidente às práticas do ITIL v4.
 - [ ] **Certificação Kubernetes:** **CKA** (Certified Kubernetes Administrator), quando o lab estiver dominado.
+- [ ] **O dia a dia do SRE/DevOps (seção 28):** seguir o checklist da rotina por uma semana — dashboards, alertas, error budget e postmortem.
 - [ ] **Contexto dos clientes (seção 16):** tabela cliente × ferramentas preenchida com o time.
+
+## 21. Python para automação de SRE
+
+O Bash resolve comandos encadeados; o Python resolve tudo o que tem lógica, API, JSON e log. Analogia: o Bash é o `.bat` turbinado; o Python é uma linguagem de verdade, com bibliotecas prontas para quase tudo — e é a linguagem que o mercado de SRE mais espera além do shell.
+
+| Tarefa do dia a dia | Como fazer em Python |
+| --- | --- |
+| Chamar uma API e ler a resposta | `requests.get(url, headers=...)` + `resposta.json()` |
+| Ler e filtrar logs | abrir o arquivo, `json.loads` por linha, contar por campo |
+| Rodar comandos e checar a saída | `subprocess.run(..., capture_output=True)` |
+| Guardar configuração fora do código | variáveis de ambiente (`os.environ`) ou arquivo `.env` |
+| Deixar o script repetível | `venv` + `requirements.txt`; nada de instalar pacote no sistema |
+
+O que aprender, nesta ordem: variáveis, listas e dicionários; `if`, laços e funções; ler e escrever arquivos; `json` e `requests`; `logging` no lugar de `print`; `argparse` para parâmetros; e rodar o script por cron ou por um timer do systemd (seção 26).
+
+**Exercício:** um script que consulta a API do Prometheus (ou do GitHub) e imprime um resumo — por exemplo, os 5 endpoints com mais erros 5xx na última hora. Depois, um segundo script que lê um arquivo de log e conta os 5xx por endpoint. Os dois valem como prova de automação: guarde-os num repositório.
+
+## 22. GitLab CI
+
+O GitLab CI é o CI/CD embutido no GitLab: a pipeline mora junto com o repositório, no arquivo `.gitlab-ci.yml`. Não precisa de servidor separado de CI — os **runners** (compartilhados ou próprios) executam os trabalhos.
+
+| Conceito | O que é |
+| --- | --- |
+| `stages` | As fases, em ordem: `lint` → `test` → `build` → `deploy` |
+| `job` | Um passo dentro de um stage, com `script` e `image` |
+| Runner | O agente que executa o job (compartilhado do GitLab ou instalado por você) |
+| `cache` / `artifacts` | O que é reaproveitado entre jobs e o que é guardado ao final |
+| `environment` / review apps | Um ambiente por branch ou por merge request, criado e destruído sozinho |
+
+| | GitLab CI | GitHub Actions | Jenkins |
+| --- | --- | --- | --- |
+| Onde vive a pipeline | `.gitlab-ci.yml`, junto ao código | `.github/workflows/*.yml`, junto ao código | `Jenkinsfile`, junto ao código |
+| Quem executa | Runners (compartilhados ou próprios) | Runners (hospedados ou próprios) | Agentes do Jenkins |
+| Ponto forte | Tudo num lugar só: repo, CI, registry e ambientes | Ecossistema enorme de actions prontas | O mais antigo e flexível; roda em qualquer lugar |
+
+Analogia com infra: o GitLab CI é o "Azure DevOps do mundo GitLab" — repo, pipeline e registry no mesmo produto.
+
+**Exercício:** uma pipeline com stages `lint` → `test` → `build` → `deploy` para uma app de teste, com cache e um ambiente de review por merge request. Depois, compare lado a lado com um workflow de GitHub Actions que faça o mesmo — a comparação ensina mais que cada ferramenta sozinha.
+
+## 23. Service mesh: Istio e Linkerd
+
+Um **service mesh** coloca um proxy (um *sidecar*) ao lado de cada pod: toda conversa entre serviços passa por ele. Com isso, o tráfego, a segurança e a observabilidade saem do código da aplicação e vão para a infraestrutura: mTLS automático entre serviços, retries e timeouts, divisão de tráfego para canary e métricas por serviço — sem tocar na aplicação.
+
+Analogia com infra: é uma "portaria" dentro do cluster por onde passa toda conversa entre serviços; como um proxy reverso por pod.
+
+| | Istio | Linkerd |
+| --- | --- | --- |
+| Proxy | Envoy | Micro-proxy próprio (Rust), bem mais leve |
+| Escopo | O mais completo: tráfego, segurança, observabilidade, multi-cluster | Foco no essencial, com simplicidade |
+| Curva de aprendizado | Alta | Baixa |
+| Quando usar | Ambientes grandes, com muitos times e regras | Quem quer mTLS e métricas por serviço sem operar uma plataforma |
+
+**Quando não usar:** se o cluster é pequeno e o Ingress com boas métricas já resolve, o mesh é complexidade sem retorno. Ele faz sentido quando há muitos serviços conversando entre si e o canary por peso e o mTLS passam a ser exigência.
+
+**Exercício:** instale o Linkerd no cluster do lab (é o mais leve), injete-o num namespace e observe o mTLS entre os serviços e a divisão de tráfego. Depois, repita o canary da seção 2 usando o mesh em vez do Ingress.
+
+## 24. Chaos engineering
+
+**Chaos engineering** é testar a resiliência com experimentos controlados: em vez de esperar a falha acontecer de madrugada, você provoca a falha num horário combinado, com o raio de impacto limitado, e prova que o sistema aguenta — ou descobre onde ele quebra.
+
+| Experimento | O que ele prova |
+| --- | --- |
+| Apagar um pod | Réplicas, readiness e o tempo de recuperação |
+| Cortar a rede de um serviço | Timeouts, retries e o fallback |
+| Drenar um nó | PodDisruptionBudget e o agendamento em outro nó |
+| Matar o banco por 1 minuto | Reconnect, pool de conexões e a tela de erro genérica |
+| Latência artificial | Se o timeout e o circuit breaker funcionam |
+
+Regras: **hipótese antes** ("o serviço volta em menos de 30 s sem erro visível"); **raio limitado** (um namespace, um serviço, fora do horário de pico); **plano de rollback**; **medir o SLO** durante o experimento; e nunca em produção sem aprovação — o lugar de treinar é o lab. Um dia combinado de experimentos com o time se chama **game day**.
+
+**Exercício:** no cluster do lab, apague um pod da app de teste (módulo 17), aplique uma NetworkPolicy que corta a rede de um serviço e drene um nó — medindo em cada caso o tempo de recuperação e o impacto no SLO. Anote o resultado: o experimento que não ensina nada foi mal desenhado.
+
+## 25. On-call e gestão de incidentes
+
+O **on-call** (plantão) é quem responde quando o alerta dispara fora do horário. A ferramenta de on-call recebe o alerta do Prometheus/Alertmanager e decide quem avisar, por qual canal e quando escalar.
+
+| Conceito | O que é |
+| --- | --- |
+| Escala de plantão | Quem está de plantão em cada período, com revezamento |
+| Política de escalonamento | Se quem está de plantão não responde em X minutos, avisa o próximo |
+| Acknowledge / resolve | "Vi o alerta e estou cuidando" / "resolvido" |
+| Fadiga de alerta | Alerta demais, sem ação, faz o time ignorar até o alerta importante |
+| Incident commander | Quem coordena o incidente e não "mete a mão" (seção 12) |
+
+| Ferramenta | Para quê | Atenção |
+| --- | --- | --- |
+| PagerDuty | Plataforma de resposta a incidentes: escalas, escalonamento, automação e runbooks | Referência de mercado |
+| Opsgenie | Alertas e on-call da Atlassian | A Atlassian anunciou a transição das capacidades do Opsgenie para o Jira Service Management: fim de vendas em 04/06/2025 e fim de suporte em 05/04/2027 ([Atlassian](https://www.atlassian.com/blog/company-news/evolution-of-it-operations)). Para adotar algo novo, prefira o PagerDuty ou o Jira Service Management |
+
+O fluxo completo: o Prometheus detecta → o Alertmanager envia → a ferramenta de on-call acorda quem está de plantão → a pessoa confirma (acknowledge) → se não responder, escala → resolve → **postmortem** (seção 12). Alerta que não exige ação vira ruído: ajuste o alerta, não o plantonista.
+
+**Exercício:** desenhe a escala de plantão do seu time (ou de um time fictício) com o fluxo de escalonamento, e simule um incidente do módulo 17 do lab seguindo o fluxo até o postmortem.
+
+## 26. Linux para SRE: systemd, cgroups e namespaces
+
+Três peças do Linux que explicam os containers — e quase todo troubleshooting de produção.
+
+**systemd** é o gerenciador de serviços do Linux: ele sobe os serviços na inicialização, reinicia o que morre e guarda os logs. Analogia: o "serviços + agendador de tarefas" do Windows, em texto. Um *unit file* descreve o serviço (o que rodar, como usuário, quando reiniciar); um *timer* substitui o cron com log e dependência. Comandos: `systemctl status`, `systemctl restart`, `journalctl -u <serviço> -f`.
+
+**cgroups** (grupos de controle) limitam quanto CPU e memória um processo pode usar. É o que está por trás de *requests* e *limits* do Kubernetes: quando você define `limits.memory`, o kubelet escreve esse limite no cgroup do container. Comandos: `systemd-cgtop` e ler `/sys/fs/cgroup/`.
+
+**namespaces** isolam o que um processo vê: processos (PID), rede, sistema de arquivos, nome do host, IPC e usuários. Um container é, no fundo, um processo com namespaces + cgroups. Comandos: `unshare` (criar namespaces novos), `nsenter` (entrar nos namespaces de um processo) e `lsns` (listar).
+
+| Conceito | O que faz | Para ver na prática |
+| --- | --- | --- |
+| systemd | Sobe, reinicia e registra os serviços | `systemctl status <serviço>` |
+| cgroups | Limita CPU e memória por grupo de processos | `systemd-cgtop` |
+| namespaces | Isola o que o processo enxerga (PID, rede, disco) | `lsns`, `unshare --pid --fork bash` |
+
+**Exercício:** crie um service systemd para um script; limite a memória de um processo com cgroups e observe o que acontece quando ele estoura; rode `unshare --pid --fork bash` e veja que o processo não enxerga os outros processos do sistema.
+
+## 27. ITIL v4 na prática
+
+O **ITIL v4** é o guia de gestão de serviços de TI mais usado no mundo — e é o que está por trás do ITSM dos clientes. Ele não diz *qual ferramenta* usar; diz *como organizar o trabalho*.
+
+**Sistema de valor do serviço (SVS):** tudo gira em torno de gerar valor. Os componentes: os 7 princípios orientadores, a governança, a cadeia de valor do serviço, as práticas e a melhoria contínua.
+
+**As 4 dimensões** (olhe para as quatro, não só para a tecnologia): organizações e pessoas; informação e tecnologia; parceiros e fornecedores; fluxos de valor e processos.
+
+**Os 7 princípios orientadores:** focar no valor; começar de onde você está; progredir iterativamente com feedback; colaborar e promover visibilidade; pensar e trabalhar de forma holística; manter simples e prático; otimizar e automatizar.
+
+| Prática | Objetivo | No dia a dia do SRE/DevOps |
+| --- | --- | --- |
+| Gestão de incidentes | Restaurar o serviço o mais rápido possível | Alerta → plantão → rollback/failover → postmortem |
+| Gestão de problemas | Eliminar a causa raiz de incidentes repetidos | O postmortem vira ação com dono e prazo |
+| Habilitação de mudança | Controlar mudanças com risco avaliado | PR aprovado como evidência de mudança; CAB quando o risco pede |
+| Gestão de requisições | Atender pedidos padrão com fluxo definido | Self-service no Rundeck ou no Backstage |
+| Central de serviços | Um ponto único de contato | O canal onde o incidente chega e é acompanhado |
+| Monitoramento e gestão de eventos | Detectar e tratar eventos antes de virarem incidentes | Alertas por error budget, não por CPU |
+| Gestão de nível de serviço | Acordar e medir o nível esperado | O SLO é o acordo, medido todo dia (seção 12) |
+
+Analogia com infra: o ITIL é o "manual de operação" que o runbook executa — o SRE vive dentro dele, com o GitOps como evidência da mudança.
+
+**Exercício:** pegue um incidente simulado do lab (módulo 17) e mapeie cada passo às práticas acima; depois, escreva o registro de mudança de um deploy como se fosse passar por um CAB.
+
+## 28. O dia a dia do SRE/DevOps
+
+A rotina que une tudo neste guia. Não é um cargo de apagar incêndio: é um ciclo de medir, melhorar e automatizar.
+
+- [ ] **Checar os dashboards:** golden signals (latência, tráfego, erros, saturação) e o error budget — o dia começa pelos números, não pelos e-mails.
+- [ ] **Revisar os alertas da noite:** o que disparou, o que foi ruído, o que vira ação (seção 12).
+- [ ] **Passagem de plantão:** o que aconteceu, o que ficou pendente, quem está de plantão (seção 25).
+- [ ] **Triar alertas:** todo alerta precisa de uma ação; alerta sem ação é ajustado ou removido.
+- [ ] **Trabalho planejado:** deploys e mudanças por PR, com rollback pensado antes de começar.
+- [ ] **Automatizar um toil:** o trabalho manual e repetitivo da semana vira script, job ou runbook (seções 5 e 21).
+- [ ] **Revisar o error budget da semana:** se está acabando, frear lançamentos e focar em estabilidade (seção 12).
+- [ ] **Postmortem:** após cada incidente, sem culpados, com linha do tempo, causa raiz e ações com dono e prazo.
+- [ ] **Revisar acessos e certificados:** certificado perto de expirar, acesso que não faz mais sentido (seções 6 e 14).
+- [ ] **Registrar o dia:** pendências, decisões e o que aprendeu — o registro vira o próximo postmortem e a próxima automação.
+
+## 29. Como contribuir
+
+Este guia é público e aberto. Para sugerir um tema, corrigir algo ou melhorar um exemplo:
+
+1. Abra uma **issue** descrevendo a sugestão ou o erro, com a fonte oficial quando houver.
+2. Para contribuir com texto, faça um **fork**, crie uma branch com o nome do tema e abra um **pull request** com a descrição do que mudou e por quê.
+3. Mantenha o estilo do guia: pt-BR, analogia com o mundo de infra quando fizer sentido, links para fontes oficiais e exemplos sem segredos, senhas ou dados reais.
+4. Não invente preços, datas ou fatos: se algo não puder ser confirmado numa fonte oficial, escreva de forma genérica ou deixe de fora.
+
+Toda contribuição passa por revisão antes de entrar. O guia é distribuído sob a licença MIT (ver `LICENSE`).
 
 ## Fontes
 
@@ -902,5 +1149,16 @@ Ordem pensada para quem vem de infra e ainda não programa. Cada etapa destrava 
 - [OpenTofu – site oficial](https://opentofu.org)
 - [Google – Site Reliability Engineering (livro gratuito, capítulo de monitoramento)](https://sre.google/sre-book/monitoring-distributed-systems/)
 - [Banco Central – Resolução CMN 4.893/2021](https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo=Resolu%C3%A7%C3%A3o%20CMN&numero=4893)
+- [Python – Documentação oficial](https://docs.python.org/pt-br/3/)
+- [GitLab – Documentação do GitLab CI/CD](https://docs.gitlab.com/ee/ci/)
+- [Istio – Documentação oficial](https://istio.io/latest/docs/)
+- [Linkerd – Documentação oficial](https://linkerd.io/2/overview/)
+- [Principles of Chaos Engineering](https://principlesofchaos.org/)
+- [Google – SRE Book: Being On-Call](https://sre.google/sre-book/being-on-call/)
+- [Atlassian – The Evolution of IT Operations and Opsgenie](https://www.atlassian.com/blog/company-news/evolution-of-it-operations)
+- [Axelos – ITIL 4](https://www.axelos.com/certifications/itil-service-management/itil-4)
+- [systemd – Documentação oficial](https://systemd.io/)
+- [Linux man-pages – namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html)
+- [Linux man-pages – cgroups(7)](https://man7.org/linux/man-pages/man7/cgroups.7.html)
 
 Os demais conceitos são conhecimento geral estável da área, sem fonte específica.
