@@ -41,11 +41,13 @@ Para quem vem de infraestrutura (VMware, Active Directory, datacenter, suporte o
 | 8 | Projeto final | O lab AWS completo, do zero ao destroy | lab AWS (DevOps-SRE) | 3 semanas |
 | Depois do curso | Certificações | AWS Solutions Architect, AZ-104 e CKA | EKS Workshop e sandboxes | No seu ritmo |
 
+**Opcional nas Fases 2, 3, 5 e 6:** fazer os módulos num cluster Kubernetes de 3 nós na Oracle Cloud, gratuito (Always Free), em vez do k3d do notebook. Veja "lab OCI" em "Os laboratórios do curso".
+
 **Ritmo sugerido:** cerca de 5 horas por semana, num total de 26 semanas (cerca de 6 meses) até o projeto final. É uma sugestão, não uma obrigação: cada pessoa ajusta o ritmo à sua rotina. O que não muda é a ordem: cada fase prepara a próxima.
 
 ## Os laboratórios do curso
 
-Os laboratórios são o coração deste guia: a teoria de cada fase tem uma prática num deles. A ordem de uso é: **gitops-lab, depois infra-lab, depois lab AWS**. O cicd-lab entra junto com a Fase 3.
+Os laboratórios são o coração deste guia: a teoria de cada fase tem uma prática num deles. A ordem de uso é: **gitops-lab, depois infra-lab, depois lab AWS**. O cicd-lab entra junto com a Fase 3. O lab OCI é opcional: um cluster na nuvem, sem custo, para quem quer praticar com vários nós.
 
 | Laboratório | O que é | Quando começa |
 | --- | --- | --- |
@@ -53,6 +55,7 @@ Os laboratórios são o coração deste guia: a teoria de cada fase tem uma prá
 | infra-lab | Infraestrutura como código do jeito de empresa (Terraform com state remoto, Atlantis, Infracost, Ansible, duas stacks, proxy e cofre) | Fase 4 (guias 00 a 07) e Fase 6 (guias 08 e 10) |
 | cicd-lab | Jira, Bitbucket e Bamboo locais, para praticar a esteira sem depender da nuvem | Fase 3 |
 | lab AWS | O mesmo fluxo do gitops-lab, na nuvem de verdade (Terraform em 3 stacks, Ansible, K3s, Prometheus, Grafana, form-app e Graylog) | Fase 8 (projeto final) |
+| lab OCI (opcional) | Cluster Kubernetes de 3 nós (kind) numa VM ARM gratuita da Oracle Cloud, criado só pelo GitHub Actions (Terraform em 3 stacks, Bastion, rede pública e privada) | Fases 2, 3, 5 e 6 (opcional) |
 
 **Para subir o gitops-lab** (Fase 1):
 
@@ -112,6 +115,32 @@ Repositório [`aleknots/DevOps-SRE`](https://github.com/aleknots/DevOps-SRE).
 - **Custo:** cerca de US$ 60/mês com tudo ligado o mês inteiro; a Lambda scheduler desliga as EC2 fora do horário.
 - **Atenção: lab validado, aguardando primeira execução:** as stacks passam em `terraform validate`, os playbooks em `--syntax-check` e os manifestos Kubernetes em `kubeconform`, mas o `apply` ainda não foi executado. Se você for a primeira pessoa a rodar, registre o resultado e, se algo quebrar, abra uma issue ou um PR (ver Como contribuir, no fechamento).
 - **Cobre principalmente as seções:** 9, 12, 19, 20 e 22.
+
+### Lab OCI (opcional): cluster Kubernetes de 3 nós na Oracle Cloud, sem custo
+
+Repositório [`aleknots/oci`](https://github.com/aleknots/oci). Alternativa ao k3d do notebook para as fases que ganham com mais de um nó.
+
+- **O que é:** uma VM ARM da camada **Always Free** da Oracle Cloud (`VM.Standard.A1.Flex`, 2 OCPUs e 12 GB) rodando um cluster **kind** com 1 control plane e 2 workers, numa sub-rede privada; um **Bastion** com IP público é a única porta de entrada (SSH). A VM liga às 08:30 e desliga às 18:30 sozinha.
+- **O que ensina, além do cluster:** infraestrutura como código do jeito de empresa: Terraform em 3 stacks (bucket do state, rede e VMs), executado **só pela pipeline do GitHub Actions** (ninguém roda Terraform da própria máquina), segredos no GitHub, IAM com menor privilégio, tags de custo, rede pública e privada com NAT, e o acesso por túnel SSH no Bastion.
+- **Por que usar:** com 3 nós dá para fazer o que um k3d de 1 nó não mostra: drenar um nó e ver os pods mudarem de lugar, PodDisruptionBudget, KEDA e Karpenter (simulado com KWOK) criando e removendo nós, e chaos engineering mais realista.
+- **Pré-requisitos:** uma conta na Oracle Cloud (pede cartão para verificação, mas o Always Free não cobra), uma conta no GitHub e uma chave SSH. Não é preciso instalar Terraform nem a CLI da OCI.
+- **Como começar:** faça um fork do repositório e siga o [passo a passo de criação do ambiente](https://github.com/aleknots/oci/blob/main/docs/00-do-zero.md): conta e região, usuário e política no IAM, secrets do GitHub e, pela pipeline, `remote-backend-stack`, depois `network-stack`, depois `main-stack`. Depois, [KEDA e Karpenter no cluster](https://github.com/aleknots/oci/blob/main/docs/01-keda-karpenter.md).
+- **Onde ele serve no curso:**
+
+  | Fase | No lab OCI |
+  | --- | --- |
+  | 2. Containers e Kubernetes | Sim, e melhor que no notebook: troubleshooting, KEDA e Karpenter com vários nós |
+  | 3. GitOps e CI/CD | Em parte: Argo CD, Helm, Kustomize, Argo Rollouts e Linkerd, sim; Nexus e SonarQube, um de cada vez; o cicd-lab não cabe |
+  | 4. Nuvem e IaC | O próprio lab OCI já é prática de Terraform por pipeline; o infra-lab fica no notebook |
+  | 5. Observabilidade e SRE | Sim: kube-prometheus-stack (2 a 3 GB) e chaos engineering |
+  | 6. Segurança | Sim: Vault, Keycloak, cert-manager, Trivy e Kyverno |
+
+- **Limites:**
+  - **12 GB de RAM no total:** depois do Docker e dos 3 nós sobram cerca de 9 a 10 GB. Suba um conjunto de ferramentas por vez.
+  - **ARM (arm64):** toda imagem precisa ter variante `linux/arm64`. As ferramentas da CNCF costumam ter; confira as imagens corporativas antes (Atlassian, Nexus, SonarQube, Backstage).
+  - **Sem acesso público:** cada tela (Argo CD, Grafana, Keycloak) é aberta por túnel SSH no Bastion ou `kubectl port-forward`. Os endereços `*.localhost:8080` do gitops-lab são do k3d no notebook: no lab OCI, comece no script 02 do gitops-lab e instale um ingress à parte.
+  - **Falta de máquina ARM:** às vezes a Oracle não tem VM ARM livre na região (`Out of host capacity`). A pipeline consulta qual data center tem capacidade e tenta de novo sozinha; se não houver, rode mais tarde.
+- **Custo:** zero dentro dos limites Always Free. O projeto tem uma trava que impede criar recursos pagos.
 
 ## Como funciona o progresso
 
